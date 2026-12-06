@@ -1,405 +1,188 @@
-# 🛡️ Network Security MLOps Pipeline
+<div align="center">
 
-An end-to-end Machine Learning project focused on network security and phishing-related data classification, developed using Python and essential MLOps tools.
+# Network Security MLOps Pipeline
 
-The project demonstrates a structured machine learning workflow, including data ingestion, data validation, data drift detection, preprocessing, model training, model evaluation, and experiment tracking.
+**Phishing-related classification · Modular ML training · Model serving**
 
-The goal is to build a **reproducible, modular, and maintainable ML pipeline** that can be extended toward automated prediction and cloud deployment.
+![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)
+![Scikit-learn](https://img.shields.io/badge/Scikit--learn-ML-F7931E?logo=scikitlearn&logoColor=white)
+![MongoDB](https://img.shields.io/badge/MongoDB-Data-47A248?logo=mongodb&logoColor=white)
+![MLflow](https://img.shields.io/badge/MLflow-Tracking-0194E2?logo=mlflow&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-Serving-009688?logo=fastapi&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-Container-2496ED?logo=docker&logoColor=white)
 
----
+[Architecture](#architecture) · [Quick start](#quick-start) · [API](#api-reference) · [Validation](#validation-and-limitations)
 
-## 📌 Project Overview
-
-Machine learning applications require more than training a model. Reliable systems also need structured data ingestion, data quality checks, consistent preprocessing, model evaluation, and reproducible experiments.
-
-This project implements these stages through modular Python components.
-
-### Key Objectives
-
-* Automate the machine learning training workflow.
-* Ingest and manage data using MongoDB.
-* Validate data quality and detect statistical changes in datasets.
-* Build reusable preprocessing pipelines.
-* Train and compare classification models.
-* Evaluate model performance using classification metrics.
-* Track experiments and save model artifacts.
-* Extend the pipeline toward production-oriented deployment.
+</div>
 
 ---
 
-## 🚀 Features
+## Overview
 
-### 1. Data Ingestion
+An end-to-end machine learning engineering project for classifying phishing-related tabular network data. Instead of treating model training as a standalone notebook, the repository separates ingestion, validation, preprocessing, training, tracking and inference into reusable components.
 
-* Reads structured data from MongoDB.
-* Converts CSV records into JSON-compatible documents for database insertion.
-* Retrieves data for subsequent processing.
-* Splits the dataset into training and testing subsets.
-* Stores intermediate datasets for downstream pipeline components.
+The project demonstrates how to move a supervised classification workflow toward reproducible MLOps. The API, container and cloud integration code are present; a successful production deployment is not asserted.
 
-### 2. Data Validation
+## Capabilities
 
-* Validates the dataset against a predefined schema.
-* Checks the expected columns and numerical features.
-* Detects statistical differences between training and testing data.
-* Uses the Kolmogorov–Smirnov (KS) two-sample test for numerical feature drift detection.
-* Maintains logging and exception handling for improved traceability.
+| Component | Implementation |
+| --- | --- |
+| Ingestion | CSV-to-MongoDB ingestion, feature store, 80/20 train-test split |
+| Validation | Schema checks and numerical drift reports using the two-sample KS test |
+| Transformation | KNN missing-value imputation, reusable preprocessing, NumPy artifacts |
+| Training | Multiple classifiers and GridSearchCV hyperparameter search |
+| Evaluation | Precision, recall and F1-score; MLflow experiment logging |
+| Serving | FastAPI training trigger and CSV prediction endpoint |
+| Infrastructure | Docker image, S3 synchronization helpers, CI workflow scaffold |
 
-### 3. Data Transformation
+## Architecture
 
-* Separates input features from the target variable.
-* Handles missing values using `KNNImputer`.
-* Uses a Scikit-learn preprocessing pipeline.
-* Fits preprocessing transformations on training data and applies them to testing data.
-* Saves transformed datasets as NumPy arrays.
-* Persists the preprocessing object for reuse during inference.
-
-### 4. Model Training
-
-* Trains and evaluates multiple classification algorithms.
-* Uses `GridSearchCV` for hyperparameter tuning.
-* Evaluates models using precision, recall, and F1-score.
-* Supports model comparison and selection.
-* Saves trained model artifacts for subsequent pipeline stages.
-* Integrates MLflow for experiment tracking where configured.
-
----
-
-## 🏗️ Project Architecture
-
-The pipeline follows a modular architecture:
-
-```text
-                    ┌──────────────────────┐
-                    │   Source Dataset      │
-                    │  Phishing/Network Data│
-                    └──────────┬───────────┘
-                               │
-                               ▼
-                    ┌──────────────────────┐
-                    │   Data Ingestion     │
-                    │      MongoDB         │
-                    └──────────┬───────────┘
-                               │
-                               ▼
-                    ┌──────────────────────┐
-                    │   Data Validation    │
-                    │  Schema + Drift      │
-                    └──────────┬───────────┘
-                               │
-                               ▼
-                    ┌──────────────────────┐
-                    │ Data Transformation  │
-                    │ KNN Imputation       │
-                    │ Feature Processing   │
-                    └──────────┬───────────┘
-                               │
-                               ▼
-                    ┌──────────────────────┐
-                    │   Model Training     │
-                    │ Hyperparameter Tuning│
-                    │ Model Evaluation     │
-                    └──────────┬───────────┘
-                               │
-                               ▼
-                    ┌──────────────────────┐
-                    │   Saved Artifacts    │
-                    │ Model + Preprocessor │
-                    └──────────────────────┘
+```mermaid
+flowchart TD
+    A[Phishing dataset] --> B[(MongoDB)]
+    B --> C[Data ingestion]
+    C --> D[Schema validation and drift detection]
+    D --> E[KNN imputation and transformation]
+    E --> F[Model training and comparison]
+    F --> G[Model and preprocessor artifacts]
+    F --> H[MLflow tracking]
+    G --> I[FastAPI prediction]
+    G -. Cloud integration .-> J[(Amazon S3)]
+    K[CSV upload] --> I
+    I --> L[Prediction output]
 ```
 
----
+The training pipeline uses configuration and artifact entities to pass outputs between stages. The target column is `Result`, with feature definitions in [schema.yaml](data_schema/schema.yaml).
 
-## 🧰 Tech Stack
-
-| Category                  | Technologies         |
-| ------------------------- | -------------------- |
-| Programming Language      | Python               |
-| Data Processing           | Pandas, NumPy        |
-| Machine Learning          | Scikit-learn         |
-| Missing Value Imputation  | KNN Imputer          |
-| Statistical Analysis      | SciPy                |
-| Database                  | MongoDB Atlas        |
-| Experiment Tracking       | MLflow               |
-| Environment Configuration | Python dotenv        |
-| Development Tools         | Git, GitHub, VS Code |
-
-**Deployment technologies under development:** Docker, GitHub Actions, Amazon ECR, and Amazon EC2.
-
-These deployment technologies are part of the planned workflow and should not be considered fully configured or deployed until implementation and testing are complete.
-
----
-
-## 📂 Project Structure
+## Repository structure
 
 ```text
-Network-Security-MLops-Pipeline/
-│
+.
+├── Network_Data/phisingData.csv
+├── data_schema/schema.yaml
 ├── networksecurity/
-│   ├── components/
-│   │   ├── data_ingestion.py
-│   │   ├── data_validation.py
-│   │   ├── data_transformation.py
-│   │   └── model_trainer.py
-│   │
-│   ├── constant/
-│   │   └── training_pipeline.py
-│   │
-│   ├── entity/
-│   │   ├── artifact_entity.py
-│   │   └── config_entity.py
-│   │
+│   ├── components/       # Ingestion, validation, transformation, training
+│   ├── constant/         # Pipeline settings
+│   ├── entity/           # Configuration and artifact definitions
+│   ├── pipeline/         # Training and prediction orchestration
+│   ├── cloud/            # S3 synchronization
+│   ├── utils/            # Serialization, metrics and estimator
 │   ├── exception/
-│   │   └── exception.py
-│   │
-│   ├── logging/
-│   │   └── logger.py
-│   │
-│   ├── pipeline/
-│   │
-│   └── utils/
-│
-├── Network_Data/
-│   └── phisingData.csv
-│
-├── data_schema/
-│   └── schema.yaml
-│
-├── .github/
-│   └── workflows/
-│       └── main.yml
-│
-├── .env.example
-├── .gitignore
+│   └── logging/
+├── templates/table.html
+├── .github/workflows/main.yml
+├── app.py                # FastAPI application
+├── main.py               # Local component execution
+├── push_data.py           # Populate MongoDB
 ├── Dockerfile
-├── main.py
-├── push_data.py
 ├── requirements.txt
-├── setup.py
-└── README.md
+└── setup.py
 ```
 
-*Note: This structure represents the intended organization. Keep only files and directories that actually exist in your repository, and update the tree as the project evolves.*
+## Quick start
 
----
-
-## ⚙️ Installation and Setup
-
-### Prerequisites
-
-Install the following before running the pipeline:
-
-* Python 3.12, subject to dependency compatibility.
-* Git.
-* MongoDB Atlas account and a configured database.
-* A code editor such as Visual Studio Code.
-
-### Step 1: Clone the Repository
+**Requirements:** Python 3.12 (matching the Docker image), Git, and a MongoDB instance or Atlas cluster. Use a dedicated development database.
 
 ```bash
-git clone https://github.com/Harshitraj123/Network-Security-MLops-Pipeline.git
+git clone https://github.com/Harshitraj123/End-to-End-Network-Security-MLOps-Pipeline.git
+cd End-to-End-Network-Security-MLOps-Pipeline
+python -m venv .venv
 ```
 
-Navigate to the project directory:
-
-```bash
-cd Network-Security-MLops-Pipeline
-```
-
-### Step 2: Create a Virtual Environment
-
-**Windows PowerShell:**
+Activate the environment:
 
 ```powershell
-py -3.12 -m venv .venv
-```
-
-Activate it:
-
-```powershell
+# Windows PowerShell
 .\.venv\Scripts\Activate.ps1
 ```
 
-### Step 3: Install Dependencies
+```bash
+# macOS / Linux
+source .venv/bin/activate
+```
 
-Upgrade pip:
+Install dependencies:
 
 ```bash
 python -m pip install --upgrade pip
-```
-
-Install the project's dependencies:
-
-```bash
 python -m pip install -r requirements.txt
 ```
 
----
+Create a private `.env` in the repository root:
 
-## 🔐 Environment Configuration
-
-The project uses environment variables to configure the MongoDB connection.
-
-Create a `.env` file in the project root:
-
-```env
-MONGO_DB_URL=mongodb+srv://<username>:<password>@<cluster-host>/?retryWrites=true&w=majority
+```dotenv
+MONGO_DB_URL=mongodb://localhost:27017
 ```
 
-Replace the placeholders with your actual MongoDB Atlas connection details.
+For Atlas, substitute your own connection string. Check the database and collection constants in [training_pipeline](networksecurity/constant/training_pipeline/__init__.py) before inserting records.
 
-Before connecting, ensure that your MongoDB database user, network access rules, and cluster configuration permit the connection.
-
-### Important Security Practices
-
-* Never commit your actual `.env` file.
-* Keep database credentials out of source code and logs.
-* Commit `.env.example` with placeholder values instead of real credentials.
-* Rotate credentials if they have been exposed.
-* Never upload virtual environments or unnecessary generated artifacts to GitHub.
-
----
-
-## ▶️ Running the Project
-
-### Step 1: Prepare the Dataset
-
-Ensure the dataset is available at the configured path:
-
-```text
-Network_Data/phisingData.csv
-```
-
-The filename and path must match those used in your code.
-
-### Step 2: Upload Data to MongoDB
-
-If your collection has not already been populated, run:
+### Ingest and train
 
 ```bash
 python push_data.py
-```
-
-This script reads the CSV file and inserts its records into the configured MongoDB collection.
-
-**Important:** Avoid inserting the same dataset repeatedly, as doing so can create duplicate records unless duplicate prevention is implemented.
-
-### Step 3: Execute the Training Pipeline
-
-Run:
-
-```bash
 python main.py
 ```
 
-The main script orchestrates the pipeline components:
+Run ingestion only when the collection needs populating; repeated insertion may duplicate records. Inspect logs, the drift report, transformed arrays and model artifacts after training.
 
-1. Data Ingestion
-2. Data Validation
-3. Data Transformation
-4. Model Training
+### Run the API
 
-Check the terminal output and application logs to confirm that each stage completes successfully.
+```bash
+python -m uvicorn app:app --host 127.0.0.1 --port 8000
+```
 
----
+Open [Swagger UI](http://localhost:8000/docs). Prediction expects a compatible CSV and the saved `final_model/model.pkl` and `final_model/preprocessor.pkl` artifacts. Verify both exist and can be loaded.
 
-## 📊 Model Evaluation
+## API reference
 
-The model training component supports model comparison and hyperparameter tuning.
+| Method | Route | Description |
+| --- | --- | --- |
+| GET | `/` | Redirect to API documentation |
+| GET | `/train` | Run the training pipeline, including configured artifact synchronization |
+| POST | `/predict` | Upload a CSV in the multipart field `file` and generate predictions |
 
-The evaluation metrics include:
+Example after successful training:
 
-| Metric    | Purpose                                                           |
-| --------- | ----------------------------------------------------------------- |
-| Precision | Measures the proportion of positive predictions that are correct. |
-| Recall    | Measures the proportion of actual positive cases identified.      |
-| F1-score  | Combines precision and recall using their harmonic mean.          |
+```bash
+curl -X POST http://localhost:8000/predict -F "file=@sample.csv"
+```
 
-The final model should be selected using appropriate evaluation metrics and validation results rather than accuracy alone.
+Use a CSV with the expected feature columns, without the target label. The prediction route adds a `predicted_column` and writes an output file.
 
-Actual performance metrics should be added to this section after completing a verified training run.
+## Experiment tracking
 
----
+MLflow records classification metrics and model information. For reproducible comparison, record the dataset version, split, parameters and actual validation/test metrics for each run. A benchmark table is intentionally omitted until results are measured.
 
-## 🔄 MLOps Workflow
+## Containerization
 
-The project is being developed incrementally toward a more complete MLOps workflow.
+```bash
+docker build -t network-security .
+docker run --rm --env-file .env -p 127.0.0.1:8000:8000 network-security
+```
 
-| Stage               | Purpose                                             | Status                      |
-| ------------------- | --------------------------------------------------- | --------------------------- |
-| Data Ingestion      | Retrieve and split source data                      | Implemented                 |
-| Data Validation     | Schema checks and drift detection                   | Implemented                 |
-| Data Transformation | Missing-value handling and preprocessing            | Implemented                 |
-| Model Training      | Model comparison and evaluation                     | Implemented                 |
-| Experiment Tracking | Track model experiments with MLflow                 | Integrated where configured |
-| Batch Prediction    | Generate predictions from new input data            | Planned / in progress       |
-| Docker Packaging    | Package the application and dependencies            | Planned / in progress       |
-| Automated CI/CD     | Automate builds and deployment using GitHub Actions | Planned / in progress       |
-| Cloud Deployment    | Deploy the application using AWS services           | Planned / in progress       |
+Configure database connectivity from the container and provide authorized cloud configuration only if required. A MongoDB address of localhost inside a container refers to that container, not the host.
 
-*Update the status of each component as implementation and testing are completed.*
+## Validation and limitations
 
----
+- The current model-selection utility uses R² on the test set. Replace this with classification-based cross-validation selection and reserve an untouched test set before reporting model quality.
+- Verify that the serialized artifact is a fitted model instance and that training and inference use the same preprocessing.
+- The GitHub Actions workflow currently echoes lint/test commands; it is a CI scaffold, not evidence of passing automated tests.
+- S3 synchronization requires configured AWS access and a suitable bucket. Cloud deployment and container execution need environment-specific verification.
+- The API is intended for controlled local development. Add authentication, request limits, robust validation and safe concurrency before exposing training or prediction publicly.
+- Review source and Git history for credentials; rotate any exposed secrets and keep database/cloud credentials outside version control.
 
-## 🛣️ Future Enhancements
+## Roadmap
 
-Planned improvements include:
+- [ ] Correct model selection and artifact serialization
+- [ ] Add unit, integration and inference regression tests
+- [ ] Record measured classification metrics
+- [ ] Configure real CI checks and reproducible builds
+- [ ] Harden API security and deployment configuration
 
-* Complete the batch prediction pipeline.
-* Improve model artifact management and inference consistency.
-* Add automated testing and code-quality checks.
-* Containerize the application using Docker.
-* Configure continuous integration and deployment workflows.
-* Store container images in Amazon Elastic Container Registry (ECR).
-* Deploy the application on Amazon EC2.
-* Improve monitoring, logging, and reproducibility.
+## Author
 
----
+**Harshit Raj** — Computer Science & Engineering · Data Science · AI/ML · MLOps
 
-## 🔒 Security Considerations
+[GitHub](https://github.com/Harshitraj123) · [LinkedIn](https://www.linkedin.com/in/harshitraj010204)
 
-This project uses database credentials and may eventually use cloud credentials.
-
-To reduce security risks:
-
-* Store secrets in environment variables or an appropriate secrets manager.
-* Use least-privilege database and cloud permissions.
-* Exclude `.env`, virtual environments, and sensitive files from version control.
-* Validate incoming data before using it for model inference.
-* Do not publish real credentials, private connection strings, or sensitive dataset records.
-
----
-
-## 🎯 Learning Outcomes
-
-This project provides practical experience with:
-
-* Modular Python application design.
-* Data ingestion and database integration.
-* Schema validation and statistical drift detection.
-* Reusable Scikit-learn preprocessing pipelines.
-* Classification model selection and hyperparameter tuning.
-* Model evaluation and experiment tracking.
-* ML pipeline orchestration and artifact management.
-* The foundations of production-oriented MLOps.
-
----
-
-## 👨‍💻 Author
-
-**Harshit Raj**
-
-Computer Science & Engineering | Machine Learning | Data Science | MLOps
-
-* GitHub: [Harshitraj123](https://github.com/Harshitraj123)
-* LinkedIn: [harshitraj010204](https://www.linkedin.com/in/harshitraj010204)
-
----
-
-## 📜 License
-
-This project is available for learning and demonstration purposes. A formal open-source license can be added to the repository when the licensing terms have been decided.
-
----
-
-⭐ If you find this project interesting, consider exploring the repository and following its development.
+No formal open-source license is currently included.
